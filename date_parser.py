@@ -313,7 +313,7 @@ class DataExtractor:
         Эта функция запускает функцию изменения дат и проходится по исходному
         списку, создавая новый с нормализованными датами.
 
-        :return: Список дат в формате DD/MM/YYYY
+        :return: Список дат в формате MM/DD/YYYY
         """
         normalized_num = set()
         for i in range(len(self.all_dates)):
@@ -328,7 +328,7 @@ class DataExtractor:
         (Dth Month Year,
         Month Dth, Year,
         Month Dth...)
-        к формату DD/MM/YYYY.
+        к формату MM/DD/YYYY.
 
 
         :param index: int, индекс даты в исходном списке self.all_dates
@@ -362,7 +362,7 @@ class DataExtractor:
         и проходится по исходному списку, создавая новый с
         нормализованными датами.
 
-        :return: Список дат в формате DD.MM.YYYY
+        :return: Список дат в формате MM/DD/YYYY
         """
 
         normalized_num_and_text = []
@@ -420,7 +420,7 @@ class DataExtractor:
         Также отсеивает все даты с неизвестной информацией:
         XX.06.2003, 31.06.XXXX
 
-        :param normalized_dates: list, все нормализованные даты формата DD/MM/YYYY
+        :param normalized_dates: list, все нормализованные даты формата MM/DD/YYYY
         :return: список только существующих дат
         """
         existing_dates = []
@@ -435,12 +435,12 @@ class DataExtractor:
 
     def get_all_dates(self):
         """
-        Эта функция возвращает все даты из текста в формате DD.MM.YYYY
+        Эта функция возвращает все даты из текста в формате MM/DD/YYYY
         с сохранением дат с частично неизвестной информацией
         (XX.06.2003, 31.06.XXXX).
 
 
-        :return: Список дат формата DD/MM/YYYY
+        :return: Список дат формата MM/DD/YYYY
         """
         # сохраняем список, чтобы вызывать
         # функцию, которая возвращает только существующие даты
@@ -457,7 +457,7 @@ class DataExtractor:
     def get_true_dates(self):
         """
         Эта функция возвращает только полные существующие даты формата
-        DD/MM/YYYY.
+        MM/DD/YYYY.
 
         :return: Список полных существующих дат формата DD/MM/YYYY
         """
