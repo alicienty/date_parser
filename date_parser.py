@@ -212,11 +212,11 @@ class DataExtractor:
         (D.MM.YYYY
         MM/DD/YYYY
         YYYY-MM-DD)
-        к формату DD.MM.YYYY.
+        к формату MM/DD/YYYY.
 
 
         :param index: int, индекс даты в исходном списке self.all_dates
-        :return: Дату и заменяем неизвестные параметры на XX.XX.XXXX
+        :return: Дату и заменяем неизвестные параметры на XX/XX/XXXX
         """
 
         date_str = self.all_dates[index]
@@ -224,63 +224,96 @@ class DataExtractor:
         # полная дата
         if re.fullmatch(r"\d{2}[/.-]\d{2}[/.-]\d{4}", date_str):
             if self.region == "eur":
-                return date_str
+                return f"{date_str[3]}{date_str[4]}/{date_str[0]}{date_str[1]}/{date_str[6]}{date_str[7]}{date_str[8]}{date_str[9]}"
             elif self.region == "usa":  # приводим к обычному формату
-                return f"{date_str[3]}{date_str[4]}.{date_str[0]}{date_str[1]}.{date_str[6]}{date_str[7]}{date_str[8]}{date_str[9]}"
+                return date_str
             elif self.region == "international":  # приводим к обычному формату
-                return f"{date_str[8]}{date_str[9]}.{date_str[5]}{date_str[6]}.{date_str[0]}{date_str[1]}{date_str[2]}{date_str[3]}"
+                return f"{date_str[5]}{date_str[6]}/{date_str[8]}{date_str[9]}/{date_str[0]}{date_str[1]}{date_str[2]}{date_str[3]}"
 
         # только год
         if re.fullmatch(r"\d{4}", date_str):
             self.all_dates[index] = ""
-            return f"XX.XX.{date_str}"
+            return f"XX/XX/{date_str}"
 
         # только день и месяц
         if re.fullmatch(r"\d{2}[/.-]\d{2}", date_str):
-            self.all_dates[index] = ""
-            return f"{date_str}.XXXX"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"{date_str[3]}{date_str[4]}/{date_str[0]}{date_str[1]}/XXXX"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"{date_str[0]}{date_str[1]}/{date_str[3]}{date_str[4]}/XXXX"
 
-        # если в годе только две цифры (учитывается только европейский вариант, потому что там чаще встреч. меняем на 19, потому что сокращают в основном это)
+        # если в годе только две цифры. учитываем только eur и usa, меняем на 19, потому что сокращают в основном это
         if re.fullmatch(r"\d{2}[/.-]\d{2}[/.-]\d{2}", date_str):
-            self.all_dates[index] = ""
-            return f"{date_str[0]}{date_str[1]}.{date_str[3]}{date_str[4]}.19{date_str[6]}{date_str[7]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"{date_str[3]}{date_str[4]}/{date_str[0]}{date_str[1]}/19{date_str[6]}{date_str[7]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"{date_str[0]}{date_str[1]}/{date_str[3]}{date_str[4]}/19{date_str[6]}{date_str[7]}"
 
         # если в годе только две цифры и в начале даты плавающий 0
         if re.fullmatch(r"\d{1}[/.-]\d{2}[/.-]\d{2}", date_str):
-            self.all_dates[index] = ""
-            return f"0{date_str[0]}.{date_str[2]}{date_str[3]}.19{date_str[5]}{date_str[6]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"{date_str[2]}{date_str[3]}/0{date_str[0]}/19{date_str[5]}{date_str[6]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"0{date_str[0]}/{date_str[2]}{date_str[3]}/19{date_str[5]}{date_str[6]}"
 
-        # если в годе только две цифры и в месяце плавающий 0
+        # если в годе только две цифры и во втором блоке плавающий 0
         if re.fullmatch(r"\d{2}[/.-]\d{1}[/.-]\d{2}", date_str):
-            self.all_dates[index] = ""
-            return f"{date_str[0]}{date_str[1]}.0{date_str[3]}.19{date_str[5]}{date_str[6]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"0{date_str[3]}/{date_str[0]}{date_str[1]}/19{date_str[5]}{date_str[6]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"0{date_str[0]}/{date_str[2]}{date_str[3]}/19{date_str[5]}{date_str[6]}"
 
         # если в годе только две цифры, а в дне и месяце плавающий 0
         if re.fullmatch(r"\d{1}[/.-]\d{1}[/.-]\d{2}", date_str):
-            self.all_dates[index] = ""
-            return f"0{date_str[0]}.0{date_str[2]}.19{date_str[4]}{date_str[5]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"0{date_str[2]}/0{date_str[0]}/19{date_str[4]}{date_str[5]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"0{date_str[0]}/0{date_str[2]}/19{date_str[4]}{date_str[5]}"
 
-        # если в годе четыре цифры, а в дне плавающий 0
+        # если в годе четыре цифры, а в первом блоке плавающий 0
         if re.fullmatch(r"\d{1}[/.-]\d{2}[/.-]\d{4}", date_str):
-            self.all_dates[index] = ""
-            return f"0{date_str}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"{date_str[2]}{date_str[3]}/0{date_str[0]}/{date_str[5]}{date_str[6]}{date_str[7]}{date_str[8]}"
 
-        # если в годе четыре цифры, а в месяце плавающий 0
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"0{date_str[0]}/{date_str[2]}{date_str[3]}/{date_str[5]}{date_str[6]}{date_str[7]}{date_str[8]}"
+
+        # если в годе четыре цифры, а во втором блоке плавающий 0
         if re.fullmatch(r"\d{2}[/.-]\d{1}[/.-]\d{4}", date_str):
-            self.all_dates[index] = ""
-            return f"{date_str[0]}{date_str[1]}.0{date_str[3]}.{date_str[5]}{date_str[6]}{date_str[7]}{date_str[8]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"{date_str[0]}{date_str[1]}/0{date_str[3]}/{date_str[5]}{date_str[6]}{date_str[7]}{date_str[8]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"0{date_str[3]}/{date_str[0]}{date_str[1]}/{date_str[5]}{date_str[6]}{date_str[7]}{date_str[8]}"
 
         # если в годе четыре цифры, а в дне и месяце плавающий 0
         if re.fullmatch(r"\d{1}[/.-]\d{1}[/.-]\d{4}", date_str):
-            self.all_dates[index] = ""
-            return f"0{date_str[0]}.0{date_str[2]}.{date_str[4]}{date_str[5]}{date_str[6]}{date_str[7]}"
+            if self.region == "usa":
+                self.all_dates[index] = ""
+                return f"0{date_str[0]}/0{date_str[2]}/{date_str[4]}{date_str[5]}{date_str[6]}{date_str[7]}"
+            if self.region == "eur":
+                self.all_dates[index] = ""
+                return f"0{date_str[2]}/0{date_str[0]}/{date_str[4]}{date_str[5]}{date_str[6]}{date_str[7]}"
 
     def normalize_dates_num(self):
         """
         Эта функция запускает функцию изменения дат и проходится по исходному
         списку, создавая новый с нормализованными датами.
 
-        :return: Список дат в формате DD.MM.YYYY
+        :return: Список дат в формате DD/MM/YYYY
         """
         normalized_num = set()
         for i in range(len(self.all_dates)):
@@ -295,11 +328,11 @@ class DataExtractor:
         (Dth Month Year,
         Month Dth, Year,
         Month Dth...)
-        к формату DD.MM.YYYY.
+        к формату DD/MM/YYYY.
 
 
         :param index: int, индекс даты в исходном списке self.all_dates
-        :return: Дату и заменяем неизвестные параметры на XX.XX.XXXX
+        :return: Дату и заменяем неизвестные параметры на XX/XX/XXXX
         """
         date_str = self.all_dates[index]
         dt = dateparser.parse(date_str)
@@ -315,9 +348,9 @@ class DataExtractor:
 
         if has_year:
             year = dt.year
-            normalized_date_num_and_text = f"{day}.{month}.{year:04d}"
+            normalized_date_num_and_text = f"{month}/{day}/{year:04d}"
         else:
-            normalized_date_num_and_text = f"{day}.{month}.XXXX"
+            normalized_date_num_and_text = f"{month}/{day}/XXXX"
 
         # убираем дату из исходного списка, если ее удалось нормализовать
         self.all_dates[index] = ""
@@ -355,9 +388,9 @@ class DataExtractor:
 
     def normalize_dates_text(self):
         """
-        Эта функция приводит все годы к формату XX.XX.YYYY.
+        Эта функция приводит все годы к формату XX/XX/YYYY.
 
-        :return: Год с неизвестными параметрами XX.XX.
+        :return: Год с неизвестными параметрами XX/XX/
         """
         normalized_text = []
         for i in range(len(self.all_dates)):
@@ -366,13 +399,13 @@ class DataExtractor:
                     norm = self.normalize_date_text(i)
                     if norm:
                         if len(str(norm)) == 1:
-                                normalized_text.append(f"XX.XX.000{norm}")
+                                normalized_text.append(f"XX/XX/000{norm}")
                         if len(str(norm)) == 2:
-                            normalized_text.append(f"XX.XX.00{norm}")
+                            normalized_text.append(f"XX/XX/00{norm}")
                         if len(str(norm)) == 3:
-                            normalized_text.append(f"XX.XX.0{norm}")
+                            normalized_text.append(f"XX/XX/0{norm}")
                         if len(str(norm)) == 4:
-                            normalized_text.append(f"XX.XX.{norm}")
+                            normalized_text.append(f"XX/XX/{norm}")
                 except ValueError:
                     pass
 
@@ -387,14 +420,14 @@ class DataExtractor:
         Также отсеивает все даты с неизвестной информацией:
         XX.06.2003, 31.06.XXXX
 
-        :param normalized_dates: list, все нормализованные даты формата DD.MM.YYYY
+        :param normalized_dates: list, все нормализованные даты формата DD/MM/YYYY
         :return: список только существующих дат
         """
         existing_dates = []
         for date in normalized_dates:
             if "X" not in date:
                 try:
-                    datetime.strptime(date, "%d.%m.%Y")
+                    datetime.strptime(date, "%m/%d/%Y")
                     existing_dates.append(date)
                 except ValueError:
                     pass
@@ -407,7 +440,7 @@ class DataExtractor:
         (XX.06.2003, 31.06.XXXX).
 
 
-        :return: Список дат формата DD.MM.YYYY
+        :return: Список дат формата DD/MM/YYYY
         """
         # сохраняем список, чтобы вызывать
         # функцию, которая возвращает только существующие даты
@@ -424,14 +457,13 @@ class DataExtractor:
     def get_true_dates(self):
         """
         Эта функция возвращает только полные существующие даты формата
-        DD.MM.YYYY.
+        DD/MM/YYYY.
 
-        :return: Список полных существующих дат формата DD.MM.YYYY
+        :return: Список полных существующих дат формата DD/MM/YYYY
         """
         all_normalized_dates = self.get_all_dates()
         normalized_existing_dates = set(self.if_date_exist(list(all_normalized_dates)))
         return normalized_existing_dates
-
 
 if __name__ == '__main__':
     date_extractor = DataExtractor("./content/history.txt", "eur")
